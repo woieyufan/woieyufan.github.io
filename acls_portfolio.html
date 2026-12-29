@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mock Code 演練助手 — 專案作品集報告 | woieyufan EDUCATION</title>
+  <meta name="description" content="Mock Code 演練助手（ACLS Simulation &amp; Drill Log）0-to-1 產品設計與 AI 協作專案報告，涵蓋三模式架構、6 個月演進、1–5 分人機加權比例、獨立品牌識別與關鍵決策案例。" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elev: #111a2e;
+      --bg-card: #131f36;
+      --bg-subtle: rgba(148, 163, 184, 0.08);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text: #e2e8f0;
+      --text-strong: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #00e5ff;
+      --accent-soft: rgba(0, 229, 255, 0.12);
+      --accent-ink: #04131c;
+      --human: #38bdf8;
+      --human-bg: rgba(56, 189, 248, 0.14);
+      --ai: #a78bfa;
+      --ai-bg: rgba(167, 139, 250, 0.14);
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.12);
+      --warn: #fbbf24;
+      --logo-stroke: #00e5ff;
+      --logo-glow: drop-shadow(0 0 8px rgba(0, 229, 255, 0.45)) drop-shadow(0 0 2px rgba(0, 229, 255, 0.7));
+      --logo-stage-bg: radial-gradient(circle at center, rgba(0, 229, 255, 0.09) 0%, rgba(11, 17, 32, 0.92) 72%);
+      --shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.75);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --maxw: 1120px;
+      --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f8fb;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-subtle: rgba(15, 23, 42, 0.045);
+      --border: rgba(15, 23, 42, 0.11);
+      --border-strong: rgba(13, 71, 161, 0.35);
+      --text: #334155;
+      --text-strong: #0f172a;
+      --text-muted: #64748b;
+      --accent: #0d47a1;
+      --accent-soft: rgba(13, 71, 161, 0.09);
+      --accent-ink: #ffffff;
+      --human: #0284c7;
+      --human-bg: rgba(2, 132, 199, 0.11);
+      --ai: #6d28d9;
+      --ai-bg: rgba(109, 40, 217, 0.10);
+      --ok: #059669;
+      --ok-bg: rgba(5, 150, 105, 0.10);
+      --warn: #b45309;
+      --logo-stroke: #0d47a1;
+      --logo-glow: drop-shadow(0 4px 0 rgba(15, 23, 42, 0.12));
+      --logo-stage-bg: radial-gradient(circle at center, rgba(13, 71, 161, 0.06) 0%, #f8fafc 74%);
+      --shadow: 0 14px 32px -22px rgba(15, 23, 42, 0.25);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Sticky Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 62px;
+    }
+
+    .brand-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--text-strong);
+      font-size: 0.95rem;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-mini:hover {
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-strong);
+      text-decoration: none;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-strong);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--accent-soft);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 36px;
+    }
+
+    .hero-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 40px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(620px 260px at 88% -8%, var(--accent-soft), transparent 65%),
+        radial-gradient(460px 220px at 0% 100%, var(--ai-bg), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .pill-accent {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+      color: var(--accent);
+    }
+
+    .pill-ok {
+      background: var(--ok-bg);
+      border-color: color-mix(in srgb, var(--ok) 35%, transparent);
+      color: var(--ok);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      line-height: 1.22;
+      color: var(--text-strong);
+      letter-spacing: -0.02em;
+    }
+
+    .hero-sub {
+      margin: 0 0 22px;
+      max-width: 760px;
+      font-size: 1.03rem;
+      color: var(--text-muted);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .hero-meta strong {
+      color: var(--text-strong);
+      font-weight: 600;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-strong);
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-strong);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      border-color: var(--accent);
+    }
+
+    /* Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-value {
+      font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+      font-weight: 800;
+      color: var(--text-strong);
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      margin-top: 6px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .stat-note {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Sections */
+    section {
+      padding: 46px 0 8px;
+      scroll-margin-top: 72px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .section-num {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+      color: var(--text-strong);
+      letter-spacing: -0.015em;
+    }
+
+    .section-lead {
+      margin: 0 0 22px;
+      color: var(--text-muted);
+      max-width: 820px;
+    }
+
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Mode Cards & Grids */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .mode-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mode-tag {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .mode-card h3, .case-card h3, .mini-card h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      color: var(--text-strong);
+    }
+
+    .mode-card p, .case-card p, .mini-card p {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--text);
+    }
+
+    /* Overview Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font-size: 0.91rem;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      line-height: 1.62;
+    }
+
+    .collab-table {
+      table-layout: fixed;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .collab-table th,
+    .collab-table td {
+      padding: 13px 12px;
+      overflow-wrap: break-word;
+    }
+
+    .collab-table th.center,
+    .collab-table td.center {
+      padding: 13px 6px;
+    }
+
+    .collab-table tbody td:nth-child(2),
+    .logo-table tbody td:nth-child(2) {
+      text-wrap: balance;
+    }
+
+    .collab-table .method-cell {
+      color: var(--text-muted);
+      font-size: 0.87rem;
+      white-space: normal;
+      text-wrap: balance;
+    }
+
+    .collab-table .reason-cell {
+      font-size: 0.89rem;
+    }
+
+    .logo-table {
+      table-layout: fixed;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .logo-table th,
+    .logo-table td {
+      padding: 12px 12px;
+      overflow-wrap: break-word;
+    }
+
+    .logo-table th.center,
+    .logo-table td.center {
+      padding: 12px 6px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      color: var(--text-strong);
+      font-weight: 700;
+      font-size: 0.84rem;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    td.center, th.center {
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-human {
+      background: var(--human-bg);
+      color: var(--human);
+      border: 1px solid color-mix(in srgb, var(--human) 38%, transparent);
+    }
+
+    .badge-ai {
+      background: var(--ai-bg);
+      color: var(--ai);
+      border: 1px solid color-mix(in srgb, var(--ai) 38%, transparent);
+    }
+
+    .score-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-strong);
+    }
+
+    /* Timeline */
+    .timeline-track {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .t-node {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .t-node::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      background: linear-gradient(90deg, var(--accent), var(--ai));
+    }
+
+    .t-phase {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .t-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .t-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      line-height: 1.35;
+    }
+
+    .t-desc {
+      font-size: 0.84rem;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    /* Ratio Bar */
+    .ratio-panel {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    .ratio-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .ratio-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+
+    .ratio-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .legend-human {
+      color: var(--human);
+    }
+
+    .legend-ai {
+      color: var(--ai);
+    }
+
+    .ratio-bar {
+      width: 100%;
+      height: 30px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .ratio-seg-human {
+      width: 58.97%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      color: #04131c;
+      font-weight: 800;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .ratio-seg-ai {
+      width: 41.03%;
+      background: linear-gradient(90deg, #7c3aed, #a78bfa);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .ratio-footnote {
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rubric-list {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .rubric-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.82rem;
+    }
+
+    .rubric-item strong {
+      display: block;
+      color: var(--text-strong);
+      font-size: 0.88rem;
+      margin-bottom: 3px;
+    }
+
+    /* Brand Logo Independent Showcase */
+    .logo-showcase {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .logo-showcase > * {
+      min-width: 0;
+    }
+
+    .logo-stage {
+      background: var(--logo-stage-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 28px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .logo-svg {
+      width: 210px;
+      height: 210px;
+      overflow: visible;
+      filter: var(--logo-glow);
+      transition: filter 0.3s ease;
+    }
+
+    .logo-path {
+      fill: none;
+      stroke: var(--logo-stroke);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.3s ease;
+    }
+
+    .logo-wordmark {
+      text-align: center;
+      opacity: 1;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .logo-wordmark.hidden {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .logo-brand {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-strong);
+      line-height: 1.2;
+    }
+
+    .logo-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      color: var(--accent);
+      margin-top: 3px;
+    }
+
+    .logo-spec-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+
+    .notice-box {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 0.89rem;
+      margin-bottom: 18px;
+    }
+
+    /* Case Study Cards */
+    .case-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .case-num {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+
+    .case-row {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 10px;
+      font-size: 0.9rem;
+      line-height: 1.62;
+    }
+
+    .case-key {
+      font-weight: 700;
+      color: var(--text-strong);
+      font-size: 0.84rem;
+      padding-top: 2px;
+    }
+
+    /* Interactive Tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-strong);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .lang-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+
+    .lang-label {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .bullet-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.92rem;
+    }
+
+    .bullet-list li {
+      margin-bottom: 10px;
+    }
+
+    .bullet-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Retrospective & Roadmap */
+    .mini-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+
+    .mini-card h3 {
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.92rem;
+    }
+
+    .check-list li {
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .check-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.62em;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .check-list strong {
+      color: var(--text-strong);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 56px;
+      padding: 28px 0 42px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--bg-subtle);
+      color: var(--text-strong);
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .timeline-track {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .rubric-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .logo-showcase {
+        grid-template-columns: 1fr;
+      }
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .container {
+        padding: 0 16px;
+      }
+      .topbar-inner {
+        gap: 8px;
+      }
+      .brand-mini {
+        font-size: 0.84rem;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .icon-btn {
+        padding: 5px 10px;
+        font-size: 0.78rem;
+      }
+      .hero-card {
+        padding: 24px 18px;
+      }
+      .grid-2, .tab-panel.active {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid, .rubric-list {
+        grid-template-columns: 1fr;
+      }
+      .timeline-track {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+      .ratio-seg-human, .ratio-seg-ai {
+        font-size: 0.76rem;
+      }
+      .case-row {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+      /* Stack division-of-labor tables as clean cards on mobile (zero clipping) */
+      .collab-table,
+      .logo-table {
+        display: block;
+        width: 100%;
+        min-width: 0;
+      }
+      .collab-table colgroup,
+      .collab-table thead,
+      .logo-table colgroup,
+      .logo-table thead {
+        display: none;
+      }
+      .collab-table tbody,
+      .logo-table tbody {
+        display: flex;
+        flex-direction: column;
+      }
+      .collab-table tbody tr {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+          "owner item score"
+          "method method method"
+          "reason reason reason";
+        align-items: center;
+        gap: 6px 10px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .collab-table tbody tr:last-child,
+      .logo-table tbody tr:last-child {
+        border-bottom: none;
+      }
+      .collab-table tbody td,
+      .logo-table tbody td {
+        padding: 0;
+        border: none;
+        white-space: normal;
+        text-align: left;
+      }
+      .collab-table tbody td:nth-child(1) { grid-area: owner; }
+      .collab-table tbody td:nth-child(2) { grid-area: item; font-size: 0.96rem; text-wrap: pretty; }
+      .collab-table tbody td:nth-child(3) {
+        grid-area: method;
+        justify-self: start;
+        font-size: 0.78rem;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+      }
+      .collab-table tbody td:nth-child(4) { grid-area: score; justify-self: end; }
+      .collab-table tbody td:nth-child(5) { grid-area: reason; font-size: 0.88rem; line-height: 1.62; color: var(--text); }
+
+      .logo-table tbody tr {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas:
+          "owner item"
+          "desc desc";
+        align-items: center;
+        gap: 6px 10px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .logo-table tbody td:nth-child(1) { grid-area: owner; }
+      .logo-table tbody td:nth-child(2) { grid-area: item; font-size: 0.95rem; }
+      .logo-table tbody td:nth-child(3) { grid-area: desc; font-size: 0.88rem; line-height: 1.62; }
+
+      /* Overview table also fits cleanly on mobile */
+      #overview table {
+        min-width: 0;
+        display: block;
+      }
+      #overview thead {
+        display: none;
+      }
+      #overview tbody {
+        display: flex;
+        flex-direction: column;
+      }
+      #overview tbody tr {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      #overview tbody tr:last-child {
+        border-bottom: none;
+      }
+      #overview tbody td {
+        padding: 0;
+        border: none;
+      }
+      #overview tbody td:first-child {
+        font-size: 0.82rem;
+        color: var(--accent);
+      }
+    }
+
+    /* Print / PDF */
+    @media print {
+      :root, html[data-theme="dark"], html[data-theme="light"] {
+        --bg: #ffffff;
+        --bg-elev: #ffffff;
+        --bg-card: #ffffff;
+        --bg-subtle: #f4f6f8;
+        --border: #cbd5e1;
+        --border-strong: #64748b;
+        --text: #1e293b;
+        --text-strong: #0f172a;
+        --text-muted: #475569;
+        --accent: #0d47a1;
+        --accent-soft: #eef2ff;
+        --accent-ink: #ffffff;
+        --human: #0369a1;
+        --human-bg: #e0f2fe;
+        --ai: #5b21b6;
+        --ai-bg: #ede9fe;
+        --logo-stroke: #0d47a1;
+        --logo-glow: none;
+        --logo-stage-bg: #f8fafc;
+        --shadow: none;
+      }
+
+      .topbar, #replayLogoBtn, #printBtn, #themeBtn {
+        display: none !important;
+      }
+
+      body {
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 0 12px;
+      }
+
+      section {
+        padding: 18px 0 6px;
+        page-break-inside: auto;
+      }
+
+      .card, .case-card, .logo-showcase, .stat-card, .mode-card, .lang-card, .mini-card, .ratio-panel {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .tab-panel {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .tabs-bar {
+        display: none;
+      }
+
+      .table-wrap {
+        overflow: visible;
+      }
+
+      table,
+      .collab-table,
+      .logo-table {
+        min-width: 0;
+        font-size: 10px;
+      }
+
+      .collab-table th,
+      .collab-table td,
+      .logo-table th,
+      .logo-table td {
+        padding: 8px 9px;
+      }
+
+      .collab-table th.center,
+      .collab-table td.center,
+      .logo-table th.center,
+      .logo-table td.center {
+        padding: 8px 5px;
+      }
+
+      .badge {
+        min-width: 34px;
+        padding: 2px 7px;
+      }
+
+      .collab-table .method-cell {
+        white-space: normal;
+        font-size: 9.5px;
+      }
+
+      a {
+        color: #0d47a1;
+        text-decoration: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand-mini" href="#top">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Mock Code 演練助手 · Portfolio</span>
+      </a>
+      <nav class="nav-links" aria-label="章節導覽">
+        <a href="#overview">總覽</a>
+        <a href="#timeline">演進歷程</a>
+        <a href="#collaboration">人機分工</a>
+        <a href="#brand">品牌識別</a>
+        <a href="#cases">決策案例</a>
+        <a href="#highlights">能力摘要</a>
+        <a href="#roadmap">反思與規劃</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="themeBtn" class="icon-btn" type="button" aria-label="切換深淺主題">切換淺色</button>
+        <button id="printBtn" class="icon-btn" type="button" aria-label="列印或存為 PDF">列印 / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-card">
+        <div class="hero-content">
+          <div class="pill-row">
+            <span class="pill pill-accent">產品經理 PM · UI/UX 設計 · AI 協作編排</span>
+            <span class="pill pill-ok">Google Play 正式版已上架</span>
+            <span class="pill">woieyufan EDUCATION</span>
+          </div>
+          <h1>Mock Code 演練助手</h1>
+          <p class="hero-sub">
+            ACLS Simulation &amp; Drill Log — 一款離線優先、繁英雙語的急救模擬學習、術科抽考與即時演練紀錄工具。本頁記錄產品從概念原型到 Google Play 正式版上架的 6 個月演進、關鍵設計決策與透明公開的人機協作比例。
+          </p>
+          <div class="hero-meta">
+            <span><strong>專案期間：</strong>2026-06-29 ～ 2026-12-29（6 個月）</span>
+            <span><strong>套件名稱：</strong><code>com.woieyufan.mockcode_sim</code></span>
+            <span><strong>最新版本：</strong><code>v1.0.0+19</code>（174 國家／地區）</span>
+            <span><strong>資料依據：</strong>489 輪協作紀錄與現行程式實測</span>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.woieyufan.mockcode_sim" target="_blank" rel="noopener noreferrer">
+              前往 Google Play 商店
+            </a>
+            <a class="btn" href="https://woieyufan.github.io/acls-privacy/" target="_blank" rel="noopener noreferrer">
+              檢視隱私權政策
+            </a>
+            <a class="btn" href="#collaboration">
+              查看人機協作比例（59% : 41%）
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid" aria-label="核心成果數據">
+        <div class="stat-card">
+          <div class="stat-value">14</div>
+          <div class="stat-label">組 ACLS／術後／外傷與連續跨心律情境</div>
+          <div class="stat-note">含 4 組自動示範與 10 大 5H5T 詳解</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">137 / 137</div>
+          <div class="stat-label">自動化測試通過（Analyze 0 問題）</div>
+          <div class="stat-note">中英文純淨度與禁用語掃描 0 筆異常</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">22,357</div>
+          <div class="stat-label">Flutter 程式碼行數（52 個 Dart 檔）</div>
+          <div class="stat-note">另含 2,891 行測試碼與 6 檔 Web 原型</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">59% : 41%</div>
+          <div class="stat-label">人機加權貢獻比（人 23 分｜AI 16 分）</div>
+          <div class="stat-note">1–5 分特殊程度總分法 · 品牌 Logo 另計</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 01: Overview -->
+    <section id="overview">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <h2>專案總覽與三模式產品架構</h2>
+      </div>
+      <p class="section-lead">
+        ACLS 實作練習與考站演練時，學習者常面臨「背過流程卻在計時壓力下忘記順序」、「手寫紀錄來不及記下精確時間點」與「單一工具難以兼顧新手示範、考前抽考與現場計時」等問題。因此產品自第一天即確立三模式並行架構，並明確定位為教學訓練輔助工具（非醫療器材）。
+      </p>
+
+      <div class="grid-3" style="margin-bottom: 18px;">
+        <div class="mode-card">
+          <span class="mode-tag">Mode 01 · Learning</span>
+          <h3>學習模式（含自動示範）</h3>
+          <p>提供步驟引導、錯誤寬容期與可暫停慢速步進的互動游標自動示範，協助初學者建立清晰的處置順序與臨床線索判斷脈絡。</p>
+        </div>
+        <div class="mode-card">
+          <span class="mode-tag">Mode 02 · Exam</span>
+          <h3>抽考模式</h3>
+          <p>比照真實考站隱藏提示與講義、單色監視器、防洩題開場病例卡與即時扣分規則，模擬高專注度壓力情境下的決策反應。</p>
+        </div>
+        <div class="mode-card">
+          <span class="mode-tag">Mode 03 · Drill &amp; Log</span>
+          <h3>演練記錄模式</h3>
+          <p>取消虛擬倒數，作為課堂或實戰模擬的即時記錄輔助工具；支援時間軸補正偏移、填充格（先標時間後補內容）、牆鐘／相對時間切換與 TXT/CSV 匯出。</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 190px;">項目</th>
+              <th>實際內容與量化數據</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>產品名稱</strong></td>
+              <td>Mock Code 演練助手：模擬學習與記錄（<code>com.woieyufan.mockcode_sim</code>）</td>
+            </tr>
+            <tr>
+              <td><strong>開發品牌</strong></td>
+              <td><code>woieyufan EDUCATION</code></td>
+            </tr>
+            <tr>
+              <td><strong>產品定位</strong></td>
+              <td>離線優先的繁英雙語 ACLS 互動模擬、術科考照練習與即時演練紀錄工具（非醫療器材、教學訓練用途）</td>
+            </tr>
+            <tr>
+              <td><strong>目標族群</strong></td>
+              <td>成年醫護人員、緊急救護技術員（EMT）、醫學與護理系學生、ACLS 學員與教學講師</td>
+            </tr>
+            <tr>
+              <td><strong>演進規模</strong></td>
+              <td><strong>第一代 Web 原型：</strong>6 檔（343.7 KB） → <strong>第二代 Flutter App：</strong><code>lib/</code> 52 個 Dart 檔（22,357 行）、<code>test/</code> 7 個測試檔（2,891 行）</td>
+            </tr>
+            <tr>
+              <td><strong>臨床與教學內容</strong></td>
+              <td>14 組 ACLS／術後／外傷與連續跨心律動態情境、4 組自動示範腳本、10 大 5H5T 可逆病因詳解、5 頁籤圖文講義與 17 條雙語詞彙表</td>
+            </tr>
+            <tr>
+              <td><strong>品質驗證</strong></td>
+              <td><code>flutter analyze</code> <strong>0 問題</strong>、自動化測試 <strong>137 / 137 通過</strong>、中英文純淨度與禁用語自動掃描 <strong>0 筆異常</strong></td>
+            </tr>
+            <tr>
+              <td><strong>發行與變現</strong></td>
+              <td>Google Play 正式版公開上架（174 國家／地區）、AdMob 橫幅／插頁／獎勵三單元已串接並連結商店、Google Play Billing 雙商品（一次性買斷 <code>NT$ 30 / US$ 0.99</code> + 消耗性小額贊助 <code>NT$ 50 / US$ 1.99</code>）、UMP/GDPR 歐盟同意流程</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 02: Timeline -->
+    <section id="timeline">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <h2>六個月演進時間軸（Web 原型 → 正式上架）</h2>
+      </div>
+      <p class="section-lead">
+        從單純驗證教學邏輯的 Web 原型出發，逐步擴充臨床情境、跨平台重構、視覺與雙語精修，並歷經多專家平行審查與真實封閉測試後發布至 Google Play 正式版。
+      </p>
+
+      <div class="timeline-track">
+        <div class="t-node">
+          <span class="t-phase">STAGE 01</span>
+          <span class="t-date">2026/06 – 07</span>
+          <div class="t-title">概念發想與 Web 原型</div>
+          <div class="t-desc">完成核心三模式、100 BPM 節拍器、背景計時、5H5T <code>O/X/?</code> 三態、管路連鎖邏輯、自動示範模式，並以破壞性測試找出流程漏洞。</div>
+        </div>
+        <div class="t-node">
+          <span class="t-phase">STAGE 02</span>
+          <span class="t-date">2026/08</span>
+          <div class="t-title">進階情境與 EMT 擴充</div>
+          <div class="t-desc">自主擴展非路倒情境（術後大出血、肺栓塞、拔管呼吸道阻塞、張力性氣胸、心包膜填塞），加入專科交班清單與獨立 EMT 院前處置分頁。</div>
+        </div>
+        <div class="t-node">
+          <span class="t-phase">STAGE 03</span>
+          <span class="t-date">2026/10 – 11</span>
+          <div class="t-title">Flutter 跨平台重構</div>
+          <div class="t-desc">保留舊 Web 原型並另行以 Flutter 重構；重做互動游標自動示範、逐一分頁點擊與並行多工通知，確立免費通關＋代幣＋廣告試用＋買斷贊助架構。</div>
+        </div>
+        <div class="t-node">
+          <span class="t-phase">STAGE 04</span>
+          <span class="t-date">2026/12 上旬</span>
+          <div class="t-title">視覺系統與封閉測試</div>
+          <div class="t-desc">確立雙明暗×雙質感主題；執行多角色與新手視角測試；催生圖文考照講義、祝賀／加油卡與非醫療器材合規聲明；完成簽章與封閉測試發布。</div>
+        </div>
+        <div class="t-node">
+          <span class="t-phase">STAGE 05</span>
+          <span class="t-date">2026/12 下旬</span>
+          <div class="t-title">變現、雙語與正式版</div>
+          <div class="t-desc">定案 60 dp 橫幅、100 秒講義插頁、雙語介面與消耗性贊助；5 專家審查修完 26 項問題；取得 Play 正式版權限並連結 AdMob，迭代至 <code>v1.0.0+19</code>。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 03: Human-AI Collaboration -->
+    <section id="collaboration">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <h2>角色分工與人機協作比例</h2>
+      </div>
+      <p class="section-lead">
+        本專案採 <strong>Human-Led, AI-Executed</strong> 模式，並以「<strong>特殊程度（獨創性／不可替代性）1～5 分加權</strong>」公開計算整體人機貢獻比。各細項僅標示 <code>人</code> 或 <code>AI</code> 歸屬與分數（不列細項百分比），並明確區分人給予的是「詳細規格指令」或「概念方向」。
+      </p>
+
+      <div class="ratio-panel">
+        <div class="ratio-header">
+          <div class="ratio-title">整體人機協作比例（口徑一：1–5 分總分加總法）</div>
+          <div class="ratio-legend">
+            <span class="legend-human">● 人：23 分（59%）</span>
+            <span class="legend-ai">● AI：16 分（41%）</span>
+          </div>
+        </div>
+        <div class="ratio-bar" role="img" aria-label="人 59%（23 分），AI 41%（16 分）">
+          <div class="ratio-seg-human">人 59%（23 分）</div>
+          <div class="ratio-seg-ai">AI 41%（16 分）</div>
+        </div>
+        <div class="ratio-footnote">
+          <span>計算方式：人 <code>4+5+4+3+4+3 = 23</code>（<code>58.97%</code>）、AI <code>4+4+3+2+3 = 16</code>（<code>41.03%</code>），合計 <code>39 分</code>。</span>
+          <span>交叉檢核（各組平均法）：人 <code>3.83</code> vs AI <code>3.20</code> → 歸一化約 <strong>55% / 45%</strong>。</span>
+        </div>
+      </div>
+
+      <div class="rubric-list" aria-label="1 至 5 分評分基準">
+        <div class="rubric-item"><strong>5 分 · 高度獨特</strong>決定產品靈魂與辨識度，難以套用通用模板。</div>
+        <div class="rubric-item"><strong>4 分 · 中高度特殊</strong>具領域複雜度、關鍵差異化，或物理／法律不可替代性。</div>
+        <div class="rubric-item"><strong>3 分 · 中度特殊</strong>屬成熟實務或標準工程整合，可被其他專案複製採用。</div>
+        <div class="rubric-item"><strong>2 分 · 低特殊度</strong>體量大但高度標準化之執行任務。</div>
+        <div class="rubric-item"><strong>1 分 · 機械性作業</strong>純重複性例行操作。</div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="collab-table">
+          <colgroup>
+            <col style="width: 7%;" />
+            <col style="width: 23%;" />
+            <col style="width: 18%;" />
+            <col style="width: 6%;" />
+            <col style="width: 46%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="center">歸屬</th>
+              <th>工作項目</th>
+              <th class="center">指令／執行方式</th>
+              <th class="center">分數</th>
+              <th>加權理由</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="center"><span class="badge badge-human">人</span></td>
+              <td><strong>產品定位與核心商業模式</strong></td>
+              <td class="center method-cell">概念方向＋關鍵定案</td>
+              <td class="center"><span class="score-chip">4</span></td>
+              <td class="reason-cell">教學模擬＋抽考＋即時演練紀錄合一，搭配代幣／24h 廣告／買斷免廣告／純鼓勵贊助組合切角清晰，並拍板第一階段優先聚焦 Android／Google Play。</td>
+            </tr>
+            <tr>
+              <td class="center"><span class="badge badge-human">人</span></td>
+              <td><strong>臨床邏輯、三模式架構與教學防呆規格</strong></td>
+              <td class="center method-cell">詳細規格指令</td>
+              <td class="center"><span class="score-chip">5</span></td>
+              <td class="reason-cell">叫叫 CABD、管路不互斥與連鎖解鎖、5H5T <code>O/X/?</code> 三態與「高度懷疑」保留語氣、開場防洩題病例卡、EMT 範圍與交班規則具高度領域原創性。</td>
+            </tr>
+            <tr>
+              <td class="center"><span class="badge badge-human">人</span></td>
+              <td><strong>UI/UX 互動決策、視覺方向與文案規範</strong></td>
+              <td class="center method-cell">詳細規格＋審稿回饋</td>
+              <td class="center"><span class="score-chip">4</span></td>
+              <td class="reason-cell">以遊戲參考影片定調雙明暗×雙質感、開合式卡片、分頁式按鈕圖示說明、摺疊機中線偵測、英文等高按鈕、口袋書醫療縮寫與書面語彙品質規範，差異化明確。</td>
+            </tr>
+            <tr>
+              <td class="center"><span class="badge badge-human">人</span></td>
+              <td><strong>變現節奏與廣告版位取捨</strong></td>
+              <td class="center method-cell">概念方向＋條件定案</td>
+              <td class="center"><span class="score-chip">3</span></td>
+              <td class="reason-cell">橫向與抽考禁用橫幅、直版上限 60 dp、單次閱讀講義滿 100 秒才插頁等，屬克制的成熟產品手法。</td>
+            </tr>
+            <tr>
+              <td class="center"><span class="badge badge-human">人</span></td>
+              <td><strong>外部帳號、金鑰、封測招募與送審決策</strong></td>
+              <td class="center method-cell">人工決策與執行</td>
+              <td class="center"><span class="score-chip">4</span></td>
+              <td class="reason-cell">真人責任主體、發布金鑰保管、親友與社團真實封測、真機 <code>logcat</code> 採集、Play Console 與 AdMob 連結，AI 物理上不可替代。</td>
+            </tr>
+            <tr>
+              <td class="center"><span class="badge badge-human">人</span></td>
+              <td><strong>AI 多專家編排與任務護欄設計</strong></td>
+              <td class="center method-cell">策略發想＋任務授權</td>
+              <td class="center"><span class="score-chip">3</span></td>
+              <td class="reason-cell">建立多角色代理測試、5 專家平行唯讀審查與先問答再修改護欄，屬良好但可複製的協作方法論。</td>
+            </tr>
+            <tr>
+              <td class="center"><span class="badge badge-ai">AI</span></td>
+              <td><strong>ACLS 情境引擎與狀態機程式實作</strong></td>
+              <td class="center method-cell">依規格實作</td>
+              <td class="center"><span class="score-chip">4</span></td>
+              <td class="reason-cell">14 組動態跨心律／術後／外傷情境、用藥冷卻／上限與防錯判斷、時間軸偏移補正與 CSV 匯出，領域演算法複雜度高。</td>
+            </tr>
+            <tr>
+              <td class="center"><span class="badge badge-ai">AI</span></td>
+              <td><strong>Flutter UI、響應式排版與視覺渲染</strong></td>
+              <td class="center method-cell">依方向實作</td>
+              <td class="center"><span class="score-chip">4</span></td>
+              <td class="reason-cell">雙明暗×雙質感 Token、ECG 波形、互動游標自動示範動畫、<code>IntrinsicHeight</code> 等高網格與摺疊機版面（含 Web 6 檔與 Flutter 52 檔／22,357 行主體）。</td>
+            </tr>
+            <tr>
+              <td class="center"><span class="badge badge-ai">AI</span></td>
+              <td><strong>AdMob、Play Billing 與 UMP 原生整合</strong></td>
+              <td class="center method-cell">依規格實作</td>
+              <td class="center"><span class="score-chip">3</span></td>
+              <td class="reason-cell">廣告快取生命週期、買斷換機靜默還原、消耗性商品去重與 UMP fail-closed 同意流程，屬標準工程整合。</td>
+            </tr>
+            <tr>
+              <td class="center"><span class="badge badge-ai">AI</span></td>
+              <td><strong>雙語翻譯、講義排版與合規文件撰寫</strong></td>
+              <td class="center method-cell">依規範起草</td>
+              <td class="center"><span class="score-chip">2</span></td>
+              <td class="reason-cell">全站英文翻譯、17 條雙語詞彙表、雙語隱私權政策網頁與商店問卷草稿，體量大但高度標準化。</td>
+            </tr>
+            <tr>
+              <td class="center"><span class="badge badge-ai">AI</span></td>
+              <td><strong>多領域稽核、除錯、測試與打包</strong></td>
+              <td class="center method-cell">依策略執行</td>
+              <td class="center"><span class="score-chip">3</span></td>
+              <td class="reason-cell">137 項自動化測試、靜態分析、26 項審查修補、禁用詞與 CJK 掃描、Release AAB 建置至 <code>v1.0.0+19</code>，屬可複製的工程流程。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 04: Independent Brand Logo -->
+    <section id="brand">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <h2>獨立延伸：個人品牌視覺識別（<code>woieyufan EDUCATION</code>）</h2>
+      </div>
+      <div class="notice-box">
+        此項目體現跨專案個人品牌意識（亦沿用於其他開發作品），與 ACLS App 核心教學功能本身關聯不大，故獨立於第三節 App 工作比例之外單獨呈現。
+      </div>
+
+      <div class="logo-showcase">
+        <div class="logo-stage">
+          <svg id="brandLogoSvg" class="logo-svg" viewBox="0 0 500 500" role="img" aria-label="woieyufan EDUCATION 極座標曲線品牌 Logo">
+            <path id="polarPath" class="logo-path" d="M 250.00,395.00 L 251.14,394.96 L 252.28,394.83 L 253.41,394.61 L 254.53,394.31 L 255.65,393.92 L 256.76,393.44 L 257.86,392.89 L 258.95,392.25 L 260.02,391.54 L 261.08,390.75 L 262.12,389.88 L 263.13,388.95 L 264.13,387.94 L 265.11,386.87 L 266.07,385.74 L 267.00,384.54 L 267.90,383.29 L 268.79,381.99 L 269.64,380.64 L 270.47,379.25 L 271.27,377.82 L 272.05,376.35 L 272.80,374.85 L 273.53,373.32 L 274.22,371.77 L 274.89,370.20 L 275.54,368.62 L 276.16,367.03 L 276.76,365.44 L 277.33,363.84 L 277.88,362.25 L 278.41,360.67 L 278.93,359.10 L 279.42,357.54 L 279.90,356.01 L 280.36,354.50 L 280.81,353.03 L 281.25,351.58 L 281.68,350.17 L 282.10,348.80 L 282.52,347.48 L 282.94,346.20 L 283.35,344.97 L 283.77,343.79 L 284.19,342.67 L 284.61,341.60 L 285.05,340.59 L 285.49,339.65 L 285.95,338.76 L 286.43,337.94 L 286.92,337.18 L 287.43,336.49 L 287.96,335.87 L 288.52,335.31 L 289.10,334.81 L 289.71,334.39 L 290.35,334.03 L 291.02,333.73 L 291.73,333.50 L 292.46,333.34 L 293.24,333.23 L 294.05,333.19 L 294.90,333.21 L 295.78,333.28 L 296.71,333.40 L 297.67,333.58 L 298.68,333.81 L 299.73,334.09 L 300.82,334.41 L 301.95,334.77 L 303.11,335.17 L 304.32,335.60 L 305.57,336.06 L 306.86,336.56 L 308.18,337.07 L 309.54,337.61 L 310.93,338.16 L 312.36,338.73 L 313.82,339.31 L 315.31,339.89 L 316.82,340.47 L 318.36,341.05 L 319.92,341.62 L 321.51,342.19 L 323.11,342.74 L 324.73,343.27 L 326.35,343.79 L 327.99,344.27 L 329.63,344.74 L 331.28,345.17 L 332.93,345.56 L 334.57,345.92 L 336.20,346.24 L 337.83,346.52 L 339.44,346.75 L 341.03,346.94 L 342.61,347.08 L 344.15,347.16 L 345.68,347.19 L 347.17,347.17 L 348.63,347.09 L 350.05,346.95 L 351.43,346.76 L 352.76,346.50 L 354.05,346.19 L 355.29,345.81 L 356.48,345.37 L 357.62,344.88 L 358.70,344.32 L 359.71,343.71 L 360.67,343.03 L 361.57,342.30 L 362.40,341.51 L 363.16,340.66 L 363.86,339.76 L 364.48,338.80 L 365.04,337.79 L 365.52,336.74 L 365.94,335.63 L 366.28,334.48 L 366.55,333.29 L 366.75,332.06 L 366.88,330.78 L 366.94,329.48 L 366.93,328.13 L 366.86,326.76 L 366.71,325.36 L 366.50,323.93 L 366.23,322.49 L 365.89,321.02 L 365.50,319.54 L 365.05,318.04 L 364.54,316.53 L 363.98,315.02 L 363.38,313.50 L 362.73,311.97 L 362.03,310.45 L 361.30,308.93 L 360.53,307.42 L 359.73,305.91 L 358.91,304.42 L 358.06,302.94 L 357.19,301.47 L 356.30,300.02 L 355.40,298.59 L 354.50,297.18 L 353.59,295.80 L 352.68,294.43 L 351.78,293.10 L 350.89,291.79 L 350.01,290.51 L 349.15,289.25 L 348.30,288.03 L 347.49,286.84 L 346.71,285.68 L 345.95,284.55 L 345.24,283.45 L 344.57,282.38 L 343.94,281.34 L 343.36,280.33 L 342.82,279.36 L 342.34,278.41 L 341.92,277.49 L 341.56,276.60 L 341.25,275.74 L 341.01,274.90 L 340.84,274.09 L 340.73,273.30 L 340.69,272.53 L 340.72,271.78 L 340.81,271.05 L 340.98,270.34 L 341.22,269.64 L 341.53,268.96 L 341.91,268.28 L 342.36,267.62 L 342.88,266.96 L 343.47,266.31 L 344.13,265.67 L 344.85,265.02 L 345.64,264.38 L 346.49,263.73 L 347.40,263.08 L 348.37,262.43 L 349.40,261.76 L 350.48,261.09 L 351.61,260.41 L 352.78,259.72 L 354.00,259.01 L 355.25,258.28 L 356.55,257.54 L 357.87,256.79 L 359.22,256.01 L 360.60,255.22 L 361.99,254.40 L 363.40,253.56 L 364.82,252.71 L 366.25,251.83 L 367.68,250.92 L 369.11,250.00 L 370.53,249.05 L 371.93,248.08 L 373.32,247.09 L 374.69,246.08 L 376.04,245.05 L 377.35,243.99 L 378.63,242.92 L 379.87,241.83 L 381.07,240.72 L 382.23,239.59 L 383.33,238.45 L 384.38,237.30 L 385.37,236.13 L 386.30,234.95 L 387.16,233.77 L 387.96,232.57 L 388.69,231.37 L 389.34,230.17 L 389.92,228.96 L 390.43,227.76 L 390.85,226.56 L 391.19,225.36 L 391.46,224.17 L 391.63,222.98 L 391.73,221.81 L 391.73,220.65 L 391.66,219.50 L 391.50,218.37 L 391.25,217.26 L 390.92,216.17 L 390.50,215.10 L 390.00,214.05 L 389.42,213.03 L 388.76,212.04 L 388.02,211.08 L 387.20,210.14 L 386.30,209.24 L 385.34,208.36 L 384.30,207.53 L 383.20,206.72 L 382.03,205.95 L 380.80,205.22 L 379.52,204.52 L 378.18,203.85 L 376.78,203.23 L 375.35,202.64 L 373.86,202.08 L 372.34,201.56 L 370.78,201.08 L 369.20,200.63 L 367.58,200.21 L 365.94,199.83 L 364.28,199.48 L 362.61,199.15 L 360.93,198.86 L 359.24,198.59 L 357.55,198.35 L 355.87,198.14 L 354.19,197.94 L 352.52,197.77 L 350.86,197.61 L 349.22,197.46 L 347.61,197.33 L 346.02,197.21 L 344.46,197.10 L 342.94,196.99 L 341.45,196.88 L 339.99,196.78 L 338.58,196.67 L 337.22,196.55 L 335.90,196.43 L 334.63,196.29 L 333.41,196.14 L 332.24,195.98 L 331.13,195.79 L 330.08,195.58 L 329.08,195.34 L 328.14,195.08 L 327.26,194.79 L 326.44,194.47 L 325.67,194.11 L 324.97,193.71 L 324.33,193.27 L 323.74,192.80 L 323.22,192.28 L 322.75,191.72 L 322.34,191.11 L 321.98,190.45 L 321.68,189.75 L 321.42,189.00 L 321.22,188.20 L 321.07,187.34 L 320.96,186.44 L 320.90,185.49 L 320.87,184.49 L 320.89,183.43 L 320.94,182.33 L 321.02,181.17 L 321.14,179.97 L 321.28,178.72 L 321.44,177.43 L 321.62,176.09 L 321.82,174.71 L 322.04,173.29 L 322.26,171.83 L 322.49,170.33 L 322.73,168.80 L 322.97,167.24 L 323.20,165.64 L 323.43,164.03 L 323.65,162.39 L 323.85,160.73 L 324.04,159.05 L 324.22,157.36 L 324.37,155.66 L 324.50,153.96 L 324.60,152.26 L 324.67,150.55 L 324.71,148.86 L 324.71,147.17 L 324.68,145.49 L 324.61,143.83 L 324.51,142.20 L 324.36,140.59 L 324.16,139.01 L 323.93,137.46 L 323.65,135.94 L 323.32,134.47 L 322.94,133.04 L 322.52,131.66 L 322.05,130.32 L 321.53,129.05 L 320.97,127.82 L 320.35,126.66 L 319.69,125.56 L 318.98,124.53 L 318.22,123.56 L 317.42,122.67 L 316.57,121.84 L 315.68,121.09 L 314.75,120.41 L 313.78,119.81 L 312.77,119.29 L 311.72,118.85 L 310.63,118.48 L 309.51,118.20 L 308.36,117.99 L 307.18,117.87 L 305.97,117.82 L 304.73,117.86 L 303.48,117.97 L 302.20,118.16 L 300.90,118.43 L 299.59,118.77 L 298.26,119.18 L 296.93,119.66 L 295.58,120.21 L 294.23,120.83 L 292.87,121.51 L 291.51,122.25 L 290.15,123.05 L 288.79,123.90 L 287.44,124.80 L 286.10,125.75 L 284.76,126.74 L 283.44,127.77 L 282.13,128.84 L 280.83,129.94 L 279.54,131.06 L 278.28,132.21 L 277.03,133.37 L 275.80,134.56 L 274.60,135.75 L 273.41,136.94 L 272.25,138.14 L 271.11,139.33 L 270.00,140.51 L 268.90,141.68 L 267.84,142.84 L 266.79,143.97 L 265.77,145.08 L 264.78,146.16 L 263.81,147.20 L 262.86,148.21 L 261.93,149.17 L 261.03,150.09 L 260.15,150.97 L 259.28,151.79 L 258.44,152.56 L 257.61,153.27 L 256.80,153.92 L 256.01,154.51 L 255.23,155.04 L 254.46,155.49 L 253.70,155.89 L 252.95,156.21 L 252.20,156.46 L 251.47,156.64 L 250.73,156.75 L 250.00,156.79 L 249.27,156.75 L 248.53,156.64 L 247.80,156.46 L 247.05,156.21 L 246.30,155.89 L 245.54,155.49 L 244.77,155.04 L 243.99,154.51 L 243.20,153.92 L 242.39,153.27 L 241.56,152.56 L 240.72,151.79 L 239.85,150.97 L 238.97,150.09 L 238.07,149.17 L 237.14,148.21 L 236.19,147.20 L 235.22,146.16 L 234.23,145.08 L 233.21,143.97 L 232.16,142.84 L 231.10,141.68 L 230.00,140.51 L 228.89,139.33 L 227.75,138.14 L 226.59,136.94 L 225.40,135.75 L 224.20,134.56 L 222.97,133.37 L 221.72,132.21 L 220.46,131.06 L 219.17,129.94 L 217.87,128.84 L 216.56,127.77 L 215.24,126.74 L 213.90,125.75 L 212.56,124.80 L 211.21,123.90 L 209.85,123.05 L 208.49,122.25 L 207.13,121.51 L 205.77,120.83 L 204.42,120.21 L 203.07,119.66 L 201.74,119.18 L 200.41,118.77 L 199.10,118.43 L 197.80,118.16 L 196.52,117.97 L 195.27,117.86 L 194.03,117.82 L 192.82,117.87 L 191.64,117.99 L 190.49,118.20 L 189.37,118.48 L 188.28,118.85 L 187.23,119.29 L 186.22,119.81 L 185.25,120.41 L 184.32,121.09 L 183.43,121.84 L 182.58,122.67 L 181.78,123.56 L 181.02,124.53 L 180.31,125.56 L 179.65,126.66 L 179.03,127.82 L 178.47,129.05 L 177.95,130.32 L 177.48,131.66 L 177.06,133.04 L 176.68,134.47 L 176.35,135.94 L 176.07,137.46 L 175.84,139.01 L 175.64,140.59 L 175.49,142.20 L 175.39,143.83 L 175.32,145.49 L 175.29,147.17 L 175.29,148.86 L 175.33,150.55 L 175.40,152.26 L 175.50,153.96 L 175.63,155.66 L 175.78,157.36 L 175.96,159.05 L 176.15,160.73 L 176.35,162.39 L 176.57,164.03 L 176.80,165.64 L 177.03,167.24 L 177.27,168.80 L 177.51,170.33 L 177.74,171.83 L 177.96,173.29 L 178.18,174.71 L 178.38,176.09 L 178.56,177.43 L 178.72,178.72 L 178.86,179.97 L 178.98,181.17 L 179.06,182.33 L 179.11,183.43 L 179.13,184.49 L 179.10,185.49 L 179.04,186.44 L 178.93,187.34 L 178.78,188.20 L 178.58,189.00 L 178.32,189.75 L 178.02,190.45 L 177.66,191.11 L 177.25,191.72 L 176.78,192.28 L 176.26,192.80 L 175.67,193.27 L 175.03,193.71 L 174.33,194.11 L 173.56,194.47 L 172.74,194.79 L 171.86,195.08 L 170.92,195.34 L 169.92,195.58 L 168.87,195.79 L 167.76,195.98 L 166.59,196.14 L 165.37,196.29 L 164.10,196.43 L 162.78,196.55 L 161.42,196.67 L 160.01,196.78 L 158.55,196.88 L 157.06,196.99 L 155.54,197.10 L 153.98,197.21 L 152.39,197.33 L 150.78,197.46 L 149.14,197.61 L 147.48,197.77 L 145.81,197.94 L 144.13,198.14 L 142.45,198.35 L 140.76,198.59 L 139.07,198.86 L 137.39,199.15 L 135.72,199.48 L 134.06,199.83 L 132.42,200.21 L 130.80,200.63 L 129.22,201.08 L 127.66,201.56 L 126.14,202.08 L 124.65,202.64 L 123.22,203.23 L 121.82,203.85 L 120.48,204.52 L 119.20,205.22 L 117.97,205.95 L 116.80,206.72 L 115.70,207.53 L 114.66,208.36 L 113.70,209.24 L 112.80,210.14 L 111.98,211.08 L 111.24,212.04 L 110.58,213.03 L 110.00,214.05 L 109.50,215.10 L 109.08,216.17 L 108.75,217.26 L 108.50,218.37 L 108.34,219.50 L 108.27,220.65 L 108.27,221.81 L 108.37,222.98 L 108.54,224.17 L 108.81,225.36 L 109.15,226.56 L 109.57,227.76 L 110.08,228.96 L 110.66,230.17 L 111.31,231.37 L 112.04,232.57 L 112.84,233.77 L 113.70,234.95 L 114.63,236.13 L 115.62,237.30 L 116.67,238.45 L 117.77,239.59 L 118.93,240.72 L 120.13,241.83 L 121.37,242.92 L 122.65,243.99 L 123.96,245.05 L 125.31,246.08 L 126.68,247.09 L 128.07,248.08 L 129.47,249.05 L 130.89,250.00 L 132.32,250.92 L 133.75,251.83 L 135.18,252.71 L 136.60,253.56 L 138.01,254.40 L 139.40,255.22 L 140.78,256.01 L 142.13,256.79 L 143.45,257.54 L 144.75,258.28 L 146.00,259.01 L 147.22,259.72 L 148.39,260.41 L 149.52,261.09 L 150.60,261.76 L 151.63,262.43 L 152.60,263.08 L 153.51,263.73 L 154.36,264.38 L 155.15,265.02 L 155.87,265.67 L 156.53,266.31 L 157.12,266.96 L 157.64,267.62 L 158.09,268.28 L 158.47,268.96 L 158.78,269.64 L 159.02,270.34 L 159.19,271.05 L 159.28,271.78 L 159.31,272.53 L 159.27,273.30 L 159.16,274.09 L 158.99,274.90 L 158.75,275.74 L 158.44,276.60 L 158.08,277.49 L 157.66,278.41 L 157.18,279.36 L 156.64,280.33 L 156.06,281.34 L 155.43,282.38 L 154.76,283.45 L 154.05,284.55 L 153.29,285.68 L 152.51,286.84 L 151.70,288.03 L 150.85,289.25 L 149.99,290.51 L 149.11,291.79 L 148.22,293.10 L 147.32,294.43 L 146.41,295.80 L 145.50,297.18 L 144.60,298.59 L 143.70,300.02 L 142.81,301.47 L 141.94,302.94 L 141.09,304.42 L 140.27,305.91 L 139.47,307.42 L 138.70,308.93 L 137.97,310.45 L 137.27,311.97 L 136.62,313.50 L 136.02,315.02 L 135.46,316.53 L 134.95,318.04 L 134.50,319.54 L 134.11,321.02 L 133.77,322.49 L 133.50,323.93 L 133.29,325.36 L 133.14,326.76 L 133.07,328.13 L 133.06,329.48 L 133.12,330.78 L 133.25,332.06 L 133.45,333.29 L 133.72,334.48 L 134.06,335.63 L 134.48,336.74 L 134.96,337.79 L 135.52,338.80 L 136.14,339.76 L 136.84,340.66 L 137.60,341.51 L 138.43,342.30 L 139.33,343.03 L 140.29,343.71 L 141.30,344.32 L 142.38,344.88 L 143.52,345.37 L 144.71,345.81 L 145.95,346.19 L 147.24,346.50 L 148.57,346.76 L 149.95,346.95 L 151.37,347.09 L 152.83,347.17 L 154.32,347.19 L 155.85,347.16 L 157.39,347.08 L 158.97,346.94 L 160.56,346.75 L 162.17,346.52 L 163.80,346.24 L 165.43,345.92 L 167.07,345.56 L 168.72,345.17 L 170.37,344.74 L 172.01,344.27 L 173.65,343.79 L 175.27,343.27 L 176.89,342.74 L 178.49,342.19 L 180.08,341.62 L 181.64,341.05 L 183.18,340.47 L 184.69,339.89 L 186.18,339.31 L 187.64,338.73 L 189.07,338.16 L 190.46,337.61 L 191.82,337.07 L 193.14,336.56 L 194.43,336.06 L 195.68,335.60 L 196.89,335.17 L 198.05,334.77 L 199.18,334.41 L 200.27,334.09 L 201.32,333.81 L 202.33,333.58 L 203.29,333.40 L 204.22,333.28 L 205.10,333.21 L 205.95,333.19 L 206.76,333.23 L 207.54,333.34 L 208.27,333.50 L 208.98,333.73 L 209.65,334.03 L 210.29,334.39 L 210.90,334.81 L 211.48,335.31 L 212.04,335.87 L 212.57,336.49 L 213.08,337.18 L 213.57,337.94 L 214.05,338.76 L 214.51,339.65 L 214.95,340.59 L 215.39,341.60 L 215.81,342.67 L 216.23,343.79 L 216.65,344.97 L 217.06,346.20 L 217.48,347.48 L 217.90,348.80 L 218.32,350.17 L 218.75,351.58 L 219.19,353.03 L 219.64,354.50 L 220.10,356.01 L 220.58,357.54 L 221.07,359.10 L 221.59,360.67 L 222.12,362.25 L 222.67,363.84 L 223.24,365.44 L 223.84,367.03 L 224.46,368.62 L 225.11,370.20 L 225.78,371.77 L 226.47,373.32 L 227.20,374.85 L 227.95,376.35 L 228.73,377.82 L 229.53,379.25 L 230.36,380.64 L 231.21,381.99 L 232.10,383.29 L 233.00,384.54 L 233.93,385.74 L 234.89,386.87 L 235.87,387.94 L 236.87,388.95 L 237.88,389.88 L 238.92,390.75 L 239.98,391.54 L 241.05,392.25 L 242.14,392.89 L 243.24,393.44 L 244.35,393.92 L 245.47,394.31 L 246.59,394.61 L 247.72,394.83 L 248.86,394.96 L 250.00,395.00 M 250.33,291.47 L 250.65,291.58 L 250.98,291.77 L 251.32,292.03 L 251.66,292.37 L 252.02,292.78 L 252.38,293.26 L 252.76,293.81 L 253.15,294.42 L 253.55,295.10 L 253.97,295.85 L 254.41,296.65 L 254.87,297.52 L 255.35,298.43 L 255.85,299.40 L 256.37,300.42 L 256.91,301.48 L 257.48,302.58 L 258.08,303.71 L 258.69,304.88 L 259.33,306.08 L 260.00,307.30 L 260.69,308.55 L 261.41,309.80 L 262.15,311.07 L 262.91,312.35 L 263.70,313.63 L 264.51,314.91 L 265.34,316.18 L 266.19,317.44 L 267.06,318.68 L 267.95,319.91 L 268.85,321.11 L 269.77,322.28 L 270.71,323.42 L 271.65,324.52 L 272.61,325.59 L 273.57,326.61 L 274.54,327.58 L 275.51,328.50 L 276.48,329.37 L 277.45,330.18 L 278.42,330.93 L 279.38,331.62 L 280.34,332.24 L 281.28,332.79 L 282.22,333.28 L 283.14,333.69 L 284.04,334.03 L 284.92,334.30 L 285.78,334.49 L 286.61,334.60 L 287.42,334.64 L 288.20,334.60 L 288.95,334.49 L 289.67,334.30 L 290.35,334.03 L 291.00,333.68 L 291.60,333.26 L 292.17,332.77 L 292.70,332.20 L 293.19,331.57 L 293.63,330.86 L 294.03,330.09 L 294.38,329.25 L 294.69,328.35 L 294.95,327.40 L 295.17,326.38 L 295.34,325.31 L 295.46,324.19 L 295.54,323.02 L 295.57,321.81 L 295.56,320.55 L 295.50,319.26 L 295.39,317.94 L 295.25,316.58 L 295.06,315.20 L 294.84,313.80 L 294.57,312.37 L 294.27,310.94 L 293.94,309.49 L 293.57,308.03 L 293.18,306.58 L 292.76,305.12 L 292.31,303.67 L 291.84,302.22 L 291.35,300.79 L 290.84,299.37 L 290.33,297.97 L 289.80,296.60 L 289.26,295.24 L 288.72,293.92 L 288.18,292.63 L 287.64,291.37 L 287.11,290.15 L 286.59,288.96 L 286.08,287.82 L 285.58,286.72 L 285.11,285.66 L 284.66,284.66 L 284.23,283.70 L 283.83,282.79 L 283.47,281.93 L 283.14,281.12 L 282.85,280.36 L 282.59,279.66 L 282.39,279.01 L 282.22,278.41 L 282.11,277.86 L 282.05,277.37 L 282.04,276.93 L 282.08,276.54 L 282.18,276.20 L 282.33,275.90 L 282.55,275.66 L 282.83,275.46 L 283.16,275.31 L 283.56,275.20 L 284.02,275.13 L 284.54,275.10 L 285.13,275.10 L 285.77,275.14 L 286.48,275.21 L 287.25,275.31 L 288.07,275.44 L 288.96,275.59 L 289.91,275.77 L 290.90,275.96 L 291.96,276.17 L 293.06,276.39 L 294.22,276.62 L 295.42,276.86 L 296.67,277.11 L 297.95,277.35 L 299.28,277.60 L 300.64,277.84 L 302.04,278.08 L 303.46,278.30 L 304.91,278.52 L 306.37,278.72 L 307.86,278.91 L 309.36,279.08 L 310.87,279.23 L 312.39,279.36 L 313.90,279.46 L 315.41,279.54 L 316.92,279.59 L 318.41,279.61 L 319.89,279.60 L 321.35,279.55 L 322.79,279.48 L 324.19,279.37 L 325.57,279.23 L 326.90,279.06 L 328.20,278.85 L 329.45,278.60 L 330.66,278.32 L 331.81,278.01 L 332.91,277.66 L 333.95,277.28 L 334.93,276.86 L 335.84,276.41 L 336.69,275.93 L 337.47,275.41 L 338.17,274.87 L 338.81,274.29 L 339.36,273.69 L 339.84,273.07 L 340.24,272.42 L 340.56,271.74 L 340.80,271.05 L 340.96,270.33 L 341.03,269.60 L 341.02,268.85 L 340.94,268.09 L 340.76,267.31 L 340.51,266.53 L 340.18,265.74 L 339.77,264.94 L 339.28,264.14 L 338.71,263.34 L 338.08,262.53 L 337.36,261.73 L 336.58,260.94 L 335.74,260.15 L 334.83,259.36 L 333.85,258.59 L 332.82,257.83 L 331.74,257.08 L 330.60,256.34 L 329.42,255.62 L 328.19,254.92 L 326.93,254.23 L 325.62,253.57 L 324.29,252.92 L 322.93,252.29 L 321.55,251.69 L 320.15,251.10 L 318.74,250.54 L 317.32,250.00 L 315.90,249.48 L 314.47,248.99 L 313.05,248.51 L 311.64,248.06 L 310.25,247.63 L 308.87,247.22 L 307.51,246.83 L 306.19,246.47 L 304.89,246.11 L 303.63,245.78 L 302.40,245.46 L 301.22,245.16 L 300.09,244.87 L 299.00,244.59 L 297.97,244.32 L 297.00,244.06 L 296.08,243.81 L 295.22,243.56 L 294.43,243.32 L 293.71,243.08 L 293.05,242.83 L 292.46,242.59 L 291.94,242.34 L 291.49,242.08 L 291.12,241.82 L 290.82,241.55 L 290.59,241.26 L 290.44,240.96 L 290.37,240.64 L 290.36,240.31 L 290.43,239.96 L 290.57,239.58 L 290.78,239.19 L 291.06,238.77 L 291.41,238.32 L 291.83,237.85 L 292.31,237.35 L 292.85,236.82 L 293.45,236.26 L 294.10,235.67 L 294.81,235.05 L 295.57,234.40 L 296.38,233.71 L 297.23,233.00 L 298.12,232.25 L 299.05,231.47 L 300.01,230.65 L 301.00,229.81 L 302.01,228.93 L 303.04,228.03 L 304.09,227.09 L 305.15,226.13 L 306.23,225.14 L 307.30,224.13 L 308.37,223.09 L 309.44,222.03 L 310.50,220.95 L 311.55,219.85 L 312.58,218.73 L 313.59,217.60 L 314.58,216.45 L 315.53,215.30 L 316.46,214.14 L 317.35,212.98 L 318.20,211.81 L 319.00,210.64 L 319.76,209.48 L 320.47,208.32 L 321.13,207.17 L 321.74,206.04 L 322.29,204.92 L 322.78,203.81 L 323.21,202.73 L 323.57,201.67 L 323.88,200.64 L 324.11,199.63 L 324.28,198.66 L 324.39,197.72 L 324.42,196.82 L 324.39,195.95 L 324.28,195.13 L 324.11,194.36 L 323.87,193.62 L 323.56,192.94 L 323.19,192.30 L 322.74,191.72 L 322.24,191.19 L 321.67,190.71 L 321.03,190.29 L 320.34,189.93 L 319.58,189.62 L 318.77,189.37 L 317.91,189.18 L 316.99,189.04 L 316.03,188.97 L 315.01,188.95 L 313.95,188.99 L 312.86,189.09 L 311.72,189.24 L 310.55,189.45 L 309.35,189.71 L 308.12,190.03 L 306.86,190.40 L 305.58,190.81 L 304.29,191.27 L 302.97,191.78 L 301.65,192.33 L 300.32,192.92 L 298.98,193.55 L 297.65,194.21 L 296.31,194.91 L 294.98,195.63 L 293.66,196.37 L 292.35,197.14 L 291.05,197.93 L 289.77,198.73 L 288.51,199.54 L 287.27,200.36 L 286.05,201.19 L 284.87,202.01 L 283.71,202.83 L 282.58,203.64 L 281.49,204.44 L 280.43,205.22 L 279.41,205.99 L 278.43,206.73 L 277.48,207.44 L 276.58,208.12 L 275.71,208.77 L 274.89,209.39 L 274.11,209.96 L 273.37,210.49 L 272.67,210.97 L 272.02,211.40 L 271.41,211.78 L 270.83,212.10 L 270.30,212.37 L 269.82,212.58 L 269.36,212.72 L 268.95,212.80 L 268.58,212.82 L 268.24,212.77 L 267.93,212.65 L 267.66,212.47 L 267.42,212.21 L 267.21,211.89 L 267.02,211.50 L 266.86,211.04 L 266.72,210.50 L 266.61,209.90 L 266.51,209.24 L 266.43,208.50 L 266.36,207.70 L 266.31,206.84 L 266.26,205.92 L 266.23,204.93 L 266.19,203.89 L 266.16,202.79 L 266.13,201.65 L 266.10,200.45 L 266.06,199.20 L 266.02,197.92 L 265.97,196.59 L 265.91,195.23 L 265.84,193.83 L 265.76,192.41 L 265.65,190.96 L 265.54,189.49 L 265.40,188.01 L 265.24,186.51 L 265.06,185.01 L 264.86,183.51 L 264.64,182.00 L 264.39,180.50 L 264.12,179.02 L 263.82,177.55 L 263.50,176.09 L 263.15,174.66 L 262.77,173.26 L 262.37,171.90 L 261.94,170.57 L 261.49,169.28 L 261.01,168.03 L 260.51,166.83 L 259.98,165.69 L 259.43,164.60 L 258.85,163.57 L 258.26,162.61 L 257.65,161.71 L 257.01,160.88 L 256.36,160.12 L 255.70,159.43 L 255.02,158.82 L 254.33,158.28 L 253.62,157.83 L 252.91,157.45 L 252.19,157.16 L 251.46,156.95 L 250.73,156.83 L 250.00,156.79 L 249.27,156.83 L 248.54,156.95 L 247.81,157.16 L 247.09,157.45 L 246.38,157.83 L 245.67,158.28 L 244.98,158.82 L 244.30,159.43 L 243.64,160.12 L 242.99,160.88 L 242.35,161.71 L 241.74,162.61 L 241.15,163.57 L 240.57,164.60 L 240.02,165.69 L 239.49,166.83 L 238.99,168.03 L 238.51,169.28 L 238.06,170.57 L 237.63,171.90 L 237.23,173.26 L 236.85,174.66 L 236.50,176.09 L 236.18,177.55 L 235.88,179.02 L 235.61,180.50 L 235.36,182.00 L 235.14,183.51 L 234.94,185.01 L 234.76,186.51 L 234.60,188.01 L 234.46,189.49 L 234.35,190.96 L 234.24,192.41 L 234.16,193.83 L 234.09,195.23 L 234.03,196.59 L 233.98,197.92 L 233.94,199.20 L 233.90,200.45 L 233.87,201.65 L 233.84,202.79 L 233.81,203.89 L 233.77,204.93 L 233.74,205.92 L 233.69,206.84 L 233.64,207.70 L 233.57,208.50 L 233.49,209.24 L 233.39,209.90 L 233.28,210.50 L 233.14,211.04 L 232.98,211.50 L 232.79,211.89 L 232.58,212.21 L 232.34,212.47 L 232.07,212.65 L 231.76,212.77 L 231.42,212.82 L 231.05,212.80 L 230.64,212.72 L 230.18,212.58 L 229.70,212.37 L 229.17,212.10 L 228.59,211.78 L 227.98,211.40 L 227.33,210.97 L 226.63,210.49 L 225.89,209.96 L 225.11,209.39 L 224.29,208.77 L 223.42,208.12 L 222.52,207.44 L 221.57,206.73 L 220.59,205.99 L 219.57,205.22 L 218.51,204.44 L 217.42,203.64 L 216.29,202.83 L 215.13,202.01 L 213.95,201.19 L 212.73,200.36 L 211.49,199.54 L 210.23,198.73 L 208.95,197.93 L 207.65,197.14 L 206.34,196.37 L 205.02,195.63 L 203.69,194.91 L 202.35,194.21 L 201.02,193.55 L 199.68,192.92 L 198.35,192.33 L 197.03,191.78 L 195.71,191.27 L 194.42,190.81 L 193.14,190.40 L 191.88,190.03 L 190.65,189.71 L 189.45,189.45 L 188.28,189.24 L 187.14,189.09 L 186.05,188.99 L 184.99,188.95 L 183.97,188.97 L 183.01,189.04 L 182.09,189.18 L 181.23,189.37 L 180.42,189.62 L 179.66,189.93 L 178.97,190.29 L 178.33,190.71 L 177.76,191.19 L 177.26,191.72 L 176.81,192.30 L 176.44,192.94 L 176.13,193.62 L 175.89,194.36 L 175.72,195.13 L 175.61,195.95 L 175.58,196.82 L 175.61,197.72 L 175.72,198.66 L 175.89,199.63 L 176.12,200.64 L 176.43,201.67 L 176.79,202.73 L 177.22,203.81 L 177.71,204.92 L 178.26,206.04 L 178.87,207.17 L 179.53,208.32 L 180.24,209.48 L 181.00,210.64 L 181.80,211.81 L 182.65,212.98 L 183.54,214.14 L 184.47,215.30 L 185.42,216.45 L 186.41,217.60 L 187.42,218.73 L 188.45,219.85 L 189.50,220.95 L 190.56,222.03 L 191.63,223.09 L 192.70,224.13 L 193.77,225.14 L 194.85,226.13 L 195.91,227.09 L 196.96,228.03 L 197.99,228.93 L 199.00,229.81 L 199.99,230.65 L 200.95,231.47 L 201.88,232.25 L 202.77,233.00 L 203.62,233.71 L 204.43,234.40 L 205.19,235.05 L 205.90,235.67 L 206.55,236.26 L 207.15,236.82 L 207.69,237.35 L 208.17,237.85 L 208.59,238.32 L 208.94,238.77 L 209.22,239.19 L 209.43,239.58 L 209.57,239.96 L 209.64,240.31 L 209.63,240.64 L 209.56,240.96 L 209.41,241.26 L 209.18,241.55 L 208.88,241.82 L 208.51,242.08 L 208.06,242.34 L 207.54,242.59 L 206.95,242.83 L 206.29,243.08 L 205.57,243.32 L 204.78,243.56 L 203.92,243.81 L 203.00,244.06 L 202.03,244.32 L 201.00,244.59 L 199.91,244.87 L 198.78,245.16 L 197.60,245.46 L 196.37,245.78 L 195.11,246.11 L 193.81,246.47 L 192.49,246.83 L 191.13,247.22 L 189.75,247.63 L 188.36,248.06 L 186.95,248.51 L 185.53,248.99 L 184.10,249.48 L 182.68,250.00 L 181.26,250.54 L 179.85,251.10 L 178.45,251.69 L 177.07,252.29 L 175.71,252.92 L 174.38,253.57 L 173.07,254.23 L 171.81,254.92 L 170.58,255.62 L 169.40,256.34 L 168.26,257.08 L 167.18,257.83 L 166.15,258.59 L 165.17,259.36 L 164.26,260.15 L 163.42,260.94 L 162.64,261.73 L 161.92,262.53 L 161.29,263.34 L 160.72,264.14 L 160.23,264.94 L 159.82,265.74 L 159.49,266.53 L 159.24,267.31 L 159.06,268.09 L 158.98,268.85 L 158.97,269.60 L 159.04,270.33 L 159.20,271.05 L 159.44,271.74 L 159.76,272.42 L 160.16,273.07 L 160.64,273.69 L 161.19,274.29 L 161.83,274.87 L 162.53,275.41 L 163.31,275.93 L 164.16,276.41 L 165.07,276.86 L 166.05,277.28 L 167.09,277.66 L 168.19,278.01 L 169.34,278.32 L 170.55,278.60 L 171.80,278.85 L 173.10,279.06 L 174.43,279.23 L 175.81,279.37 L 177.21,279.48 L 178.65,279.55 L 180.11,279.60 L 181.59,279.61 L 183.08,279.59 L 184.59,279.54 L 186.10,279.46 L 187.61,279.36 L 189.13,279.23 L 190.64,279.08 L 192.14,278.91 L 193.63,278.72 L 195.09,278.52 L 196.54,278.30 L 197.96,278.08 L 199.36,277.84 L 200.72,277.60 L 202.05,277.35 L 203.33,277.11 L 204.58,276.86 L 205.78,276.62 L 206.94,276.39 L 208.04,276.17 L 209.10,275.96 L 210.09,275.77 L 211.04,275.59 L 211.93,275.44 L 212.75,275.31 L 213.52,275.21 L 214.23,275.14 L 214.87,275.10 L 215.46,275.10 L 215.98,275.13 L 216.44,275.20 L 216.84,275.31 L 217.17,275.46 L 217.45,275.66 L 217.67,275.90 L 217.82,276.20 L 217.92,276.54 L 217.96,276.93 L 217.95,277.37 L 217.89,277.86 L 217.78,278.41 L 217.61,279.01 L 217.41,279.66 L 217.15,280.36 L 216.86,281.12 L 216.53,281.93 L 216.17,282.79 L 215.77,283.70 L 215.34,284.66 L 214.89,285.66 L 214.42,286.72 L 213.92,287.82 L 213.41,288.96 L 212.89,290.15 L 212.36,291.37 L 211.82,292.63 L 211.28,293.92 L 210.74,295.24 L 210.20,296.60 L 209.67,297.97 L 209.16,299.37 L 208.65,300.79 L 208.16,302.22 L 207.69,303.67 L 207.24,305.12 L 206.82,306.58 L 206.43,308.03 L 206.06,309.49 L 205.73,310.94 L 205.43,312.37 L 205.16,313.80 L 204.94,315.20 L 204.75,316.58 L 204.61,317.94 L 204.50,319.26 L 204.44,320.55 L 204.43,321.81 L 204.46,323.02 L 204.54,324.19 L 204.66,325.31 L 204.83,326.38 L 205.05,327.40 L 205.31,328.35 L 205.62,329.25 L 205.97,330.09 L 206.37,330.86 L 206.81,331.57 L 207.30,332.20 L 207.83,332.77 L 208.40,333.26 L 209.00,333.68 L 209.65,334.03 L 210.33,334.30 L 211.05,334.49 L 211.80,334.60 L 212.58,334.64 L 213.39,334.60 L 214.22,334.49 L 215.08,334.30 L 215.96,334.03 L 216.86,333.69 L 217.78,333.28 L 218.72,332.79 L 219.66,332.24 L 220.62,331.62 L 221.58,330.93 L 222.55,330.18 L 223.52,329.37 L 224.49,328.50 L 225.46,327.58 L 226.43,326.61 L 227.39,325.59 L 228.35,324.52 L 229.29,323.42 L 230.23,322.28 L 231.15,321.11 L 232.05,319.91 L 232.94,318.68 L 233.81,317.44 L 234.66,316.18 L 235.49,314.91 L 236.30,313.63 L 237.09,312.35 L 237.85,311.07 L 238.59,309.80 L 239.31,308.55 L 240.00,307.30 L 240.67,306.08 L 241.31,304.88 L 241.92,303.71 L 242.52,302.58 L 243.09,301.48 L 243.63,300.42 L 244.15,299.40 L 244.65,298.43 L 245.13,297.52 L 245.59,296.65 L 246.03,295.85 L 246.45,295.10 L 246.85,294.42 L 247.24,293.81 L 247.62,293.26 L 247.98,292.78 L 248.34,292.37 L 248.68,292.03 L 249.02,291.77 L 249.35,291.58 L 249.67,291.47 Z" />
+            <circle id="centerCircle" class="logo-path" cx="250" cy="250" r="35" />
+            <path id="ecgQrs" class="logo-path" d="M 232 235 L 241 265 L 250 243 L 259 265 L 268 235" />
+          </svg>
+          <div id="logoWordmark" class="logo-wordmark">
+            <div class="logo-brand">woieyufan</div>
+            <div class="logo-sub">EDUCATION</div>
+          </div>
+          <button id="replayLogoBtn" class="btn" type="button">重播描邊動畫</button>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="margin: 0 0 8px; color: var(--text-strong); font-size: 1.12rem;">三角函數／極座標曲線 × QRS 心電圖意象</h3>
+            <p style="margin: 0; font-size: 0.93rem;">
+              從零發想以極座標數學曲線包覆中心圓與 QRS 折線波形，並定義完整的深淺主題識別切換規範：深色介面採用電光青霓虹描邊，淺色介面移除螢光改為深海寶藍實色銳利線條與微浮雕陰影。可切換右上角「淺色／深色」預覽真實雙主題對比。
+            </p>
+            <div class="logo-spec-chips">
+              <span class="pill">外圈曲線時長微調：3s → 4.5s → 6s → 3.75s</span>
+              <span class="pill">座標系統：500 × 500 SVG Path</span>
+              <span class="pill">深色：#00E5FF 電光青</span>
+              <span class="pill">淺色：#0D47A1 深海寶藍</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="logo-table">
+              <colgroup>
+                <col style="width: 13%;" />
+                <col style="width: 30%;" />
+                <col style="width: 57%;" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th class="center">歸屬</th>
+                  <th>工作項目</th>
+                  <th>具體說明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="center"><span class="badge badge-human">人</span></td>
+                  <td><strong>品牌構想與詳細動畫規格</strong></td>
+                  <td>發想三角函數／極座標曲線核心概念、選定 <code>woieyufan EDUCATION</code> 品牌詞，親自逐輪調校外圈時長、內圈與主副標浮出時序，並定義深淺主題視覺規範。</td>
+                </tr>
+                <tr>
+                  <td class="center"><span class="badge badge-ai">AI</span></td>
+                  <td><strong>向量繪製與程式渲染實作</strong></td>
+                  <td>執行 1:1 SVG path 轉譯、Flutter <code>CustomPaint</code> 向量繪製、進度動畫控制與主題色切換實作。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 05: Case Studies -->
+    <section id="cases">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <h2>代表性產品與設計決策案例</h2>
+      </div>
+      <p class="section-lead">
+        精選 4 個最具代表性的產品判斷與設計取捨，呈現每個關鍵節點背後的問題定義、權衡邏輯與驗證結果。
+      </p>
+
+      <div class="grid-2">
+        <article class="case-card">
+          <span class="case-num">CASE 01 · MONETIZATION &amp; FOCUS</span>
+          <h3>商業變現與臨床專注度的取捨（廣告版位治理）</h3>
+          <div class="case-row">
+            <div class="case-key">問題</div>
+            <div>需維持免費使用與基本營收，但急救模擬屬高專注度操作，橫幅或插頁廣告容易造成誤觸與學習干擾。</div>
+          </div>
+          <div class="case-row">
+            <div class="case-key">決策</div>
+            <div>訂出明確紅線——抽考與橫向螢幕一律不放橫幅；直版僅於首頁、學習與演練記錄顯示，並改採上限 <strong>60 dp</strong> 的 inline 自適應橫幅；單次閱讀講義／說明滿 <strong>100 秒</strong> 才觸發插頁（排除自動示範）。</div>
+          </div>
+          <div class="case-row">
+            <div class="case-key">結果</div>
+            <div>在保留營收空間的同時守住操作專注度，並提供低門檻一次性買斷（<code>NT$ 30 / US$ 0.99</code>）徹底移除廣告。</div>
+          </div>
+        </article>
+
+        <article class="case-card">
+          <span class="case-num">CASE 02 · CLINICAL REASONING</span>
+          <h3>從「功能正確」走向「臨床與教學合理」</h3>
+          <div class="case-row">
+            <div class="case-key">問題</div>
+            <div>早期自動示範中，學員不易看出為何在 5H5T 標記冠狀動脈栓塞（ACS），且介面寫「O 已確認」超出當下檢查證據。</div>
+          </div>
+          <div class="case-row">
+            <div class="case-key">決策</div>
+            <div>全面檢視 4 大示範腳本的臨床線索是否足以支持判斷，拍板：<strong>（1）</strong>三模式全面新增開場病例卡，確認後才計時（抽考隱藏診斷名防洩題）；<strong>（2）</strong>全站 5H5T 的 <code>O</code> 統一改為語帶保留的「高度懷疑」。</div>
+          </div>
+          <div class="case-row">
+            <div class="case-key">結果</div>
+            <div>教學邏輯更貼近真實臨床思維（線索指向高度懷疑，確診仍待 ECG／檢驗／心導管），並強化考站擬真度。</div>
+          </div>
+        </article>
+
+        <article class="case-card">
+          <span class="case-num">CASE 03 · INCLUSIVE UX</span>
+          <h3>零背景新手與專業人員的雙向兼顧</h3>
+          <div class="case-row">
+            <div class="case-key">問題</div>
+            <div>初學者看不懂按鈕功能，而熟悉流程的醫護覺得說明太冗長；英文版則出現按鈕忽大忽小與縮排不一致問題。</div>
+          </div>
+          <div class="case-row">
+            <div class="case-key">決策</div>
+            <div>首頁模式卡預設收合、放大預設字體並擴大紀錄軸視野；按鍵說明改為分頁式並嵌入按鈕樣式圖；英文版重構 <code>IntrinsicHeight</code> 同列等高與語系斷點，再收斂為醫療口袋書縮寫（嚴守 Do Not Use 安全紅線）。</div>
+          </div>
+          <div class="case-row">
+            <div class="case-key">結果</div>
+            <div>兼顧新手理解與老手掃描效率，並在 <code>360×800 @ 1.25x</code> 大字體測試中達成零溢位。</div>
+          </div>
+        </article>
+
+        <article class="case-card">
+          <span class="case-num">CASE 04 · AI ORCHESTRATION</span>
+          <h3>多角色 AI 審查工作流（Orchestration 方法論）</h3>
+          <div class="case-row">
+            <div class="case-key">問題</div>
+            <div>獨立開發橫跨醫學正確性、Google Play 政策、內購邊界與雙語 UX 四大領域，單一視角容易產生盲點。</div>
+          </div>
+          <div class="case-row">
+            <div class="case-key">決策</div>
+            <div>設計分層審查流程——先模擬「零基礎新手」體驗，再指派醫療資訊工程師、合規審核與 UI/UX 專家檢視，最終發起 <strong>5 專家平行唯讀審查</strong>，產出 26 項問題清單並分工修補。</div>
+          </div>
+          <div class="case-row">
+            <div class="case-key">結果</div>
+            <div>在正式發布前修補內購狀態機、UMP fail-closed 保護、跨心律用藥順序與窄螢幕排版缺陷，順利通過 Google Play 正式版權限審查。</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 06: Role Highlights Tabs -->
+    <section id="highlights">
+      <div class="section-head">
+        <span class="section-num">06</span>
+        <h2>不同視角的能力摘要（繁中 / English）</h2>
+      </div>
+      <p class="section-lead">
+        可切換以下三個切角，檢視本專案在產品管理、介面體驗設計與 AI 協作工作流上的核心貢獻摘要（列印為 PDF 時將自動展開全部頁籤）。
+      </p>
+
+      <div class="tabs-bar" role="tablist" aria-label="能力視角切換">
+        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="pm">產品經理（PM）</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="uiux">UI/UX 設計</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="ai">AI 協作工作流</button>
+      </div>
+
+      <div class="tab-panel active" data-panel="pm">
+        <div class="lang-card">
+          <span class="lang-label">繁體中文 · PM</span>
+          <ul class="bullet-list">
+            <li>獨立發想並主導跨平台 ACLS 教學模擬 App「Mock Code 演練助手」從 0 到 1 上線，歷時 6 個月完成 Web 原型驗證、Flutter 重構至 Google Play 正式版上架（174 國／繁英雙語／<code>v1.0.0+19</code>）。</li>
+            <li>規劃三模式產品架構（學習指引與自動示範／防洩題抽考／即時演練紀錄），定義 14 組臨床情境規則與混合變現模式（通關代幣、24h 獎勵廣告、一次性買斷免廣告與消耗性贊助）。</li>
+            <li>建立多視角 AI 協作與審查流程（臨床、合規、內購、雙語 UX 與邊界測試），推動 26 項問題修復與 <strong>137 / 137</strong> 自動化測試通過，並主導封閉測試招募、GDPR/UMP 與 AdMob 連結上線。</li>
+          </ul>
+        </div>
+        <div class="lang-card">
+          <span class="lang-label">English · PM</span>
+          <ul class="bullet-list">
+            <li>Conceived and led "Mock Code Drill Sim" (bilingual ACLS training &amp; drill-logging app) from 0-to-1 over 6 months, progressing from Web prototype to Flutter production launch on Google Play (174 regions, <code>v1.0.0+19</code>).</li>
+            <li>Defined a 3-mode product architecture (Guided Learning/Auto-Demo, blind Quiz Exam, live Drill &amp; Log), 14 clinical scenarios, and hybrid monetization (earned tokens, 24h rewarded trials, lifetime ad-free IAP, consumable tip jar).</li>
+            <li>Orchestrated multi-perspective AI code/domain audits across clinical accuracy, Play billing/policy, UMP/GDPR compliance, and bilingual UX — shipping 26 fixes with <strong>137/137</strong> passing tests and completing closed testing and AdMob linking.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel="uiux">
+        <div class="lang-card">
+          <span class="lang-label">繁體中文 · UI/UX</span>
+          <ul class="bullet-list">
+            <li>主導高壓急救操作場景的資訊層級與互動設計，優化紀錄軸可視面積、預設大字體、開合式首頁卡片、分頁式按鈕圖示說明與摺疊機中線偵測布局。</li>
+            <li>制定淺色／深色 × 現代／復古雙風格視覺規範，將實際繪製與元件實作委派 AI 執行，並主導多輪實機視覺驗收。</li>
+            <li>針對高專注操作情境設計無干擾廣告版位（橫向與抽考禁用橫幅、直版上限 60 dp），並重構英文版等高按鈕網格與口袋書縮寫，達成 <code>360×800 @ 1.25x</code> 大字體零溢位。</li>
+          </ul>
+        </div>
+        <div class="lang-card">
+          <span class="lang-label">English · UI/UX</span>
+          <ul class="bullet-list">
+            <li>Designed information hierarchy and interaction flows for high-stress ACLS simulation, prioritizing timeline visibility, large-font defaults, collapsible home cards, tabbed button-preview guides, and foldable hinge-aware layouts.</li>
+            <li>Directed dual light/dark × modern/retro design guidelines while delegating rendering and Flutter implementation to AI tools.</li>
+            <li>Balanced monetization with usability via ad-free landscape/exam views, a 60 dp inline adaptive portrait banner, equal-height English button grids, and pocket-guide medical abbreviations — passing <code>360×800 @ 1.25x</code> overflow sweeps.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel="ai">
+        <div class="lang-card">
+          <span class="lang-label">繁體中文 · AI Orchestration</span>
+          <ul class="bullet-list">
+            <li>採用 Human-Led, AI-Executed 模式與 Antigravity（AGY）協作 489 輪，以詳細規格指令與多輪驗收產出 22,357 行 Flutter 程式碼與 2,891 行測試；依「特殊程度（獨創性／不可替代性）」1～5 分總分加總評估，<strong>人機貢獻比為 人 59%（23 分）｜ AI 41%（16 分）</strong>。</li>
+            <li>運用多代理分工策略（臨床／政策／雙語／邊界測試／UI/UX 五專家平行審查與分軌道修補），顯著降低獨立開發在醫療教育、法規合規與雙語勘誤上的盲點。</li>
+          </ul>
+        </div>
+        <div class="lang-card">
+          <span class="lang-label">English · AI Orchestration</span>
+          <ul class="bullet-list">
+            <li>Led a 489-turn Human-Led, AI-Executed workflow with Antigravity (AGY) delivering 22,357 lines of Flutter code and 2,891 lines of tests; scored by a 1–5 uniqueness/irreplaceability total-sum rubric, yielding <strong>59% Human (23 pts) | 41% AI (16 pts)</strong>.</li>
+            <li>Applied multi-agent review orchestration (5 parallel specialist audits across clinical, policy, billing, bilingual UX, and edge cases) to eliminate solo-builder blind spots prior to Google Play production launch.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 07: Retrospective & Roadmap -->
+    <section id="roadmap">
+      <div class="section-head">
+        <span class="section-num">07</span>
+        <h2>關鍵反思與後續規劃</h2>
+      </div>
+      <p class="section-lead">
+        任何從零開始的獨立產品迭代都會留下可借鏡的工程與流程經驗，整理如下並列出後續維護方向。
+      </p>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h3>關鍵反思（Retrospective）</h3>
+          <ul class="check-list">
+            <li><strong>早期導入 Git 版控：</strong>原型與重構階段應即早建立版本控制，便於追蹤細微邏輯差異、比對視覺回歸並降低回退成本。</li>
+            <li><strong>先行確立臨床邏輯規格書與測試基準：</strong>在進入實作前先凍結核心狀態機規則與自動化驗證基線，可減少原型期的反覆調整。</li>
+            <li><strong>雙語與縮寫規範同步設計：</strong>將英文版排版彈性與口袋書醫療縮寫規範在初始元件階段即納入考量，可避免後期大規模補做等高網格與用語統一。</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h3>後續規劃（Roadmap）</h3>
+          <ul class="check-list">
+            <li><strong>指引更新與情境擴充：</strong>持續依據最新急救教學指引與學員實測回饋，擴充進階案例與演練紀錄匯出彈性。</li>
+            <li><strong>多語系與無障礙體驗維護：</strong>持續觀察各語系大字體顯示、摺疊裝置適配與低干擾廣告尺寸表現，維持一致的操作品質。</li>
+            <li><strong>穩定營運與教學推廣：</strong>目前第一階段優先聚焦 Android／Google Play 生態系穩定維護；後續視實際教學社群需求評估延伸平台與教材搭配方案。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 <strong>woieyufan EDUCATION</strong> · Mock Code 演練助手（非醫療器材，僅供教學模擬訓練用途）</div>
+      <div class="footer-links">
+        <a href="https://play.google.com/store/apps/details?id=com.woieyufan.mockcode_sim" target="_blank" rel="noopener noreferrer">Google Play</a>
+        <a href="https://woieyufan.github.io/acls-privacy/" target="_blank" rel="noopener noreferrer">隱私權政策</a>
+        <a href="#top">回到頂部 ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('themeBtn');
+      const printBtn = document.getElementById('printBtn');
+      const replayBtn = document.getElementById('replayLogoBtn');
+      const wordmark = document.getElementById('logoWordmark');
+
+      function applyTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        themeBtn.textContent = theme === 'dark' ? '切換淺色' : '切換深色';
+        try { localStorage.setItem('acls-portfolio-theme', theme); } catch (_) {}
+      }
+
+      let initial = 'dark';
+      try {
+        const saved = localStorage.getItem('acls-portfolio-theme');
+        if (saved === 'light' || saved === 'dark') {
+          initial = saved;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          initial = 'light';
+        }
+      } catch (_) {}
+      applyTheme(initial);
+
+      themeBtn.addEventListener('click', function () {
+        applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+
+      printBtn.addEventListener('click', function () {
+        window.print();
+      });
+
+      // Tabs
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-tab');
+          tabBtns.forEach(function (b) {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          tabPanels.forEach(function (p) {
+            p.classList.toggle('active', p.getAttribute('data-panel') === target);
+          });
+        });
+      });
+
+      // Logo stroke-draw animation (matches woieyufan EDUCATION tuned timing: 3.75s polar curve)
+      const polarPath = document.getElementById('polarPath');
+      const centerCircle = document.getElementById('centerCircle');
+      const ecgQrs = document.getElementById('ecgQrs');
+      let timers = [];
+
+      function clearTimers() {
+        timers.forEach(function (t) { clearTimeout(t); });
+        timers = [];
+      }
+
+      function animateStroke(el, durationMs, delayMs) {
+        if (!el || typeof el.getTotalLength !== 'function') return;
+        const len = el.getTotalLength();
+        el.style.transition = 'none';
+        el.style.strokeDasharray = String(len);
+        el.style.strokeDashoffset = String(len);
+        el.getBoundingClientRect();
+        timers.push(setTimeout(function () {
+          el.style.transition = 'stroke-dashoffset ' + durationMs + 'ms cubic-bezier(0.35, 0.05, 0.25, 1)';
+          el.style.strokeDashoffset = '0';
+        }, delayMs));
+      }
+
+      function playLogoAnimation() {
+        if (!polarPath) return;
+        clearTimers();
+        wordmark.classList.add('hidden');
+        animateStroke(polarPath, 3750, 60);
+        animateStroke(centerCircle, 900, 1200);
+        animateStroke(ecgQrs, 750, 1750);
+        timers.push(setTimeout(function () {
+          wordmark.classList.remove('hidden');
+        }, 2150));
+      }
+
+      if (replayBtn) {
+        replayBtn.addEventListener('click', playLogoAnimation);
+      }
+
+      // Play once when brand section scrolls into view (respect reduced motion)
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!prefersReduced && 'IntersectionObserver' in window) {
+        let played = false;
+        const brandSection = document.getElementById('brand');
+        const io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting && !played) {
+              played = true;
+              playLogoAnimation();
+              io.disconnect();
+            }
+          });
+        }, { threshold: 0.28 });
+        if (brandSection) io.observe(brandSection);
+      }
+    })();
+  </script>
+</body>
+</html>
